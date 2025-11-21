@@ -1,0 +1,173 @@
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <vector>
+#include <stack>      
+using namespace std;
+
+class BankAccount {
+private:
+    string bankName = "HBL";
+    string accountHolderName;
+    string accountNumber;
+    string addharNumber;
+    string accountPassword;
+    string email;
+    string phoneNumber;
+    double balance = 0;
+    stack<string> transactionHistory;  
+
+public:
+    void saveToFile();       
+    bool loadFromFile(string accNum);    
+    void mainMenu();
+    void createAccount();
+    void loginBankAccount();
+    void depositMoney();
+    void withdrawMoney();
+    void checkBalance();
+    void accountDetails();
+    void viewTransactionHistory();
+};
+
+void BankAccount::saveToFile() 
+{
+    ofstream file(accountNumber + ".txt");
+    if (file.is_open()) {
+        file << accountHolderName << endl;
+        file << accountNumber << endl;
+        file << accountPassword << endl;
+        file << addharNumber << endl;
+        file << email << endl;
+        file << phoneNumber << endl;
+        file << balance << endl;
+
+        // STORE STACK DATA
+        vector<string> temp;
+        while (!transactionHistory.empty()) 
+		{
+            temp.push_back(transactionHistory.top());
+            transactionHistory.pop();
+        }
+        for (int i = temp.size() - 1; i >= 0; i--) 
+		{
+            file << temp[i] << endl;
+            transactionHistory.push(temp[i]);
+        }
+        file.close();
+    } 
+    else {
+        cout << "Error Opening File!" << endl;
+    }
+}
+
+bool BankAccount::loadFromFile(string accNum) 
+{
+    ifstream file(accNum + ".txt");
+    if (!file.is_open()) return false;
+
+    getline(file, accountHolderName);
+    getline(file, accountNumber);
+    getline(file, accountPassword);
+    getline(file, addharNumber);
+    getline(file, email);
+    getline(file, phoneNumber);
+    file >> balance;
+    file.ignore();
+
+    string transaction;
+    while (getline(file, transaction)) {
+        transactionHistory.push(transaction);
+    }
+    return true;
+}
+
+// MAIN MENU 
+
+void BankAccount::mainMenu() 
+{
+    int choice;
+    do {
+        cout << "\nWelcome to " << bankName << " Bank Of Pakistan\n";
+        cout << "----------------------------------------\n";
+        cout << "1. Create Account\n";
+        cout << "2. Login\n";
+        cout << "3. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) 
+		{
+        case 1: createAccount(); break;
+        case 2: loginBankAccount(); break;
+        case 3: cout << "\nThank you for using our bank system!\n"; break;
+        default: cout << "Invalid Choice! Try Again.\n";
+        }
+    } 
+	while (choice != 3);
+}
+
+// CREATE ACCOUNT 
+
+void BankAccount::createAccount() 
+{
+    cout << "\n----- Create Bank Account -----\n";
+    cin.ignore();
+    cout << "Enter Full Name: ";
+    getline(cin, accountHolderName);
+    cout << "Create Account Number: ";
+    cin >> accountNumber;
+    cout << "Set Password: ";
+    cin >> accountPassword;
+    cout << "Enter Aadhar Number: ";
+    cin >> addharNumber;
+    cout << "Enter Email: ";
+    cin >> email;
+    cout << "Enter Phone Number: ";
+    cin >> phoneNumber;
+
+    balance = 0;
+    saveToFile();
+    cout << "\nAccount Created Successfully!\n";
+}
+
+// LOGIN 
+
+void BankAccount::loginBankAccount() {
+    string accNum, pass;
+    cout << "\n----- Login -----\n";
+    cout << "Enter Account Number: ";
+    cin >> accNum;
+
+    if (!loadFromFile(accNum)) {
+        cout << "Account not found!\n";
+        return;
+    }
+
+    cout << "Enter Password: ";
+    cin >> pass;
+
+    if (pass != accountPassword) {
+        cout << "Wrong Password!\n";
+        return;
+    }
+
+    cout << "\nLogin Successful!\n";
+
+    int choice;
+    do {
+        cout << "\n1. Deposit\n2. Withdraw\n3. Check Balance\n4. Account Details\n5. Transaction History\n6. Logout\n";
+        cout << "Enter Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: depositMoney(); break;
+        case 2: withdrawMoney(); break;
+        case 3: checkBalance(); break;
+        case 4: accountDetails(); break;
+        case 5: viewTransactionHistory(); break;
+        case 6: saveToFile(); break;
+        default: cout << "Invalid choice\n";
+        }
+    } while (choice != 6);
+}
